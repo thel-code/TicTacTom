@@ -49,6 +49,8 @@ type Game struct {
 	pointsX   int
 	win       string
 	alter     int
+	xPlayed   int
+	yPlayed   int
 }
 
 func (g *Game) Update() error {
@@ -70,6 +72,8 @@ func (g *Game) Update() error {
 					g.gameBoard[mx/160][my/160] = "X"
 					g.playing = "O"
 				}
+				g.xPlayed = mx / 160
+				g.yPlayed = my / 160
 				g.wins(g.CheckWin())
 				g.round++
 			}
@@ -206,19 +210,64 @@ func (g *Game) wins(winner string) {
 }
 
 func (g *Game) CheckWin() string {
-	for i, _ := range g.gameBoard {
-		if g.gameBoard[i][0] == g.gameBoard[i][1] && g.gameBoard[i][1] == g.gameBoard[i][2] {
-			return g.gameBoard[i][0]
+	player := g.gameBoard[g.xPlayed][g.yPlayed]
+	if player == "" {
+		return ""
+	}
+	size := len(g.gameBoard)
+
+	// column
+	win := true
+	for i := 0; i < size; i++ {
+		if g.gameBoard[g.xPlayed][i] != player {
+			win = false
+			break
 		}
 	}
-	for i, _ := range g.gameBoard {
-		if g.gameBoard[0][i] == g.gameBoard[1][i] && g.gameBoard[1][i] == g.gameBoard[2][i] {
-			return g.gameBoard[0][i]
+	if win {
+		return player
+	}
+
+	// line
+	win = true
+	for i := 0; i < size; i++ {
+		if g.gameBoard[i][g.yPlayed] != player {
+			win = false
+			break
 		}
 	}
-	if (g.gameBoard[0][0] == g.gameBoard[1][1] && g.gameBoard[1][1] == g.gameBoard[2][2]) || (g.gameBoard[0][2] == g.gameBoard[1][1] && g.gameBoard[1][1] == g.gameBoard[2][0]) {
-		return g.gameBoard[1][1]
+	if win {
+		return player
 	}
+
+	// diagonal
+	if g.xPlayed == g.yPlayed {
+		win = true
+		for i := 0; i < size; i++ {
+			if g.gameBoard[i][i] != player {
+				win = false
+				break
+			}
+		}
+		if win {
+			return player
+		}
+	}
+
+	// anti-diagonal
+	if g.xPlayed+g.yPlayed == size-1 {
+		win = true
+		for i := 0; i < size; i++ {
+			if g.gameBoard[i][size-1-i] != player {
+				win = false
+				break
+			}
+		}
+		if win {
+			return player
+		}
+	}
+
 	if g.round == 8 {
 		return "tie"
 	}
