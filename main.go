@@ -210,68 +210,35 @@ func (g *Game) wins(winner string) {
 }
 
 func (g *Game) CheckWin() string {
-	player := g.gameBoard[g.xPlayed][g.yPlayed]
-	if player == "" {
-		return ""
-	}
+	lastPlayed := g.gameBoard[g.xPlayed][g.yPlayed]
 	size := len(g.gameBoard)
 
-	// column
-	win := true
-	for i := 0; i < size; i++ {
-		if g.gameBoard[g.xPlayed][i] != player {
-			win = false
-			break
-		}
-	}
-	if win {
-		return player
-	}
+	x, y := g.xPlayed, g.yPlayed
 
-	// line
-	win = true
-	for i := 0; i < size; i++ {
-		if g.gameBoard[i][g.yPlayed] != player {
-			win = false
-			break
-		}
-	}
-	if win {
-		return player
-	}
-
-	// diagonal
-	if g.xPlayed == g.yPlayed {
-		win = true
-		for i := 0; i < size; i++ {
-			if g.gameBoard[i][i] != player {
-				win = false
-				break
-			}
-		}
-		if win {
-			return player
-		}
-	}
-
-	// anti-diagonal
-	if g.xPlayed+g.yPlayed == size-1 {
-		win = true
-		for i := 0; i < size; i++ {
-			if g.gameBoard[i][size-1-i] != player {
-				win = false
-				break
-			}
-		}
-		if win {
-			return player
-		}
+	switch {
+	case g.checkLine(lastPlayed, func(i int) string { return g.gameBoard[x][i] }):
+		return lastPlayed
+	case g.checkLine(lastPlayed, func(i int) string { return g.gameBoard[i][y] }):
+		return lastPlayed
+	case x == y && g.checkLine(lastPlayed, func(i int) string { return g.gameBoard[i][i] }):
+		return lastPlayed
+	case x+y == size-1 && g.checkLine(lastPlayed, func(i int) string { return g.gameBoard[i][size-1-i] }):
+		return lastPlayed
 	}
 
 	if g.round == 8 {
 		return "tie"
 	}
 	return ""
+}
+
+func (g *Game) checkLine(playerChar string, cell func(i int) string) bool {
+	for i := 0; i < len(g.gameBoard); i++ {
+		if cell(i) != playerChar {
+			return false
+		}
+	}
+	return true
 }
 
 func (g *Game) ResetPoints() {
