@@ -1,12 +1,8 @@
 package main
 
 import (
-	"bytes"
-	"embed"
 	"fmt"
-	"image"
 	"image/color"
-	_ "image/png"
 	"log"
 	"math/rand"
 	"os"
@@ -28,14 +24,12 @@ const (
 	dpi         = 72
 )
 
-//go:embed images/*
-var imageFS embed.FS
-
 var (
 	normalText  text.Face
 	bigText     text.Face
 	boardImage  *ebiten.Image
-	symbolImage *ebiten.Image
+	circleImage *ebiten.Image
+	crossImage  *ebiten.Image
 	textImage   = ebiten.NewImage(sWidth, sWidth)
 	gameImage   = ebiten.NewImage(sWidth, sWidth)
 )
@@ -142,31 +136,20 @@ func (g *Game) Draw(screen *ebiten.Image) {
 }
 
 func (g *Game) DrawSymbol(x, y int, sym string) {
-	imageBytes, err := imageFS.ReadFile(fmt.Sprintf("images/%v.png", sym))
-	if err != nil {
-		log.Fatal(err)
+	symbolImage := crossImage
+	if sym == "O" {
+		symbolImage = circleImage
 	}
-	decoded, _, err := image.Decode(bytes.NewReader(imageBytes))
-	if err != nil {
-		log.Fatal(err)
-	}
-	symbolImage = ebiten.NewImageFromImage(decoded)
 	opSymbol := &ebiten.DrawImageOptions{}
-	opSymbol.GeoM.Translate(float64((160*(x+1)-160)+7), float64((160*(y+1)-160)+7))
+	opSymbol.GeoM.Translate(float64(cellSize*x+symbolMargin), float64(cellSize*y+symbolMargin))
 
 	gameImage.DrawImage(symbolImage, opSymbol)
 }
 
 func (g *Game) Init() {
-	imageBytes, err := imageFS.ReadFile("images/board.png")
-	if err != nil {
-		log.Fatal(err)
-	}
-	decoded, _, err := image.Decode(bytes.NewReader(imageBytes))
-	if err != nil {
-		log.Fatal(err)
-	}
-	boardImage = ebiten.NewImageFromImage(decoded)
+	boardImage = ebiten.NewImageFromImage(generateBoard(sWidth, boardLineWidth, boardColor))
+	circleImage = ebiten.NewImageFromImage(generateCircle(symbolSize, circleLineWidth, symbolColor))
+	crossImage = ebiten.NewImageFromImage(generateCross(symbolSize, crossLineWidth, symbolColor))
 	re := newRandom().Intn(2)
 	if re == 0 {
 		g.playing = "O"
