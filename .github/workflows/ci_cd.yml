@@ -14,7 +14,7 @@ jobs:
         with:
           go-version: '1.24'
       - name: Build app
-        run: GOOS=wasip1 GOARCH=wasm go build -o app.wasm .
+        run: GOOS=js GOARCH=wasm go build -o app.wasm .
 
   test:
     runs-on: ubuntu-latest
