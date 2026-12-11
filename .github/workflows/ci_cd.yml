@@ -10,25 +10,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-go@v5
         with:
           go-version: '1.24'
+
       - name: Build app
-        run: GOOS=js GOARCH=wasm go build -o app.wasm .
+        run: GOOS=js GOARCH=wasm go build -o GoTicTacTom.wasm .
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GoTicTacTom-wasm
+          path: app.wasm
 
   test:
-    needs: [build]
+    needs: build
     runs-on: ubuntu-latest
     steps:
-      - name: Run test
-        run: echo "testing"
+      - run: echo "testing"
 
   release:
-    needs: [test]
+    needs: test
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/upload-artifact@v4
-      with:
-        name: GoTicTacTom-wasm
-        path: GoTicTacTom.wasm
+      - uses: actions/download-artifact@v4
+        with:
+          name: GoTicTacTom-wasm
+          path: GoTicTacTom.wasm
