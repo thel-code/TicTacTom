@@ -13,16 +13,20 @@ jobs:
 
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.24'
+          go-version-file: go.mod
 
       - name: Build app
-        run: GOOS=js GOARCH=wasm go build -o GoTicTacTom.wasm .
+        run: |
+          GOOS=js GOARCH=wasm go build -o GoTicTacTom.wasm .
+          mkdir -p artifact
+          cp GoTicTacTom.wasm artifact/
+          cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" artifact/
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: GoTicTacTom-wasm
-          path: GoTicTacTom.wasm
+          path: artifact
 
   test:
     needs: build
